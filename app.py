@@ -4,8 +4,16 @@ from dotenv import load_dotenv
 from flask import Flask, flash, redirect, render_template, url_for
 from flask_bootstrap import Bootstrap5
 from flask_sqlalchemy import SQLAlchemy
+from flask_login import (
+    LoginManager,
+    UserMixin,
+    current_user,
+    login_required,
+    login_user,
+    logout_user,
+)
 
-from forms import ContactoForm
+from forms import ContactoForm, LoginForm
 
 load_dotenv()
 
@@ -16,9 +24,14 @@ app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///proyecto.db"
 
 bootstrap = Bootstrap5(app)
 db = SQLAlchemy(app)
+login_manager = LoginManager(app)
+login_manager.login_view = "login"
 
 
-class Contacto(db.Model):
+class Contacto(UserMixin, db.Model):
+    @login_manager.user_loader
+    def cargar_usuario(user_id):
+      return db.session.get(Contacto, int(user_id))
     id = db.Column(db.Integer, primary_key=True)
     nombre = db.Column(db.String(100), nullable=False)
     correo = db.Column(db.String(120), nullable=False)
@@ -119,6 +132,49 @@ def eliminar(id):
     )
 
     return redirect(url_for("contactos"))
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+
+    form = LoginForm()
+
+    if form.validate_on_submit():
+
+        usuario = Contacto.query.filter_by(
+            correo=form.correo.data
+        ).first()
+
+        if usuario:
+            login_user(usuario)
+            return redirect(url_for("perfil"))
+
+        flash(
+            "No encontramos ese correo.",
+            "warning"
+        )
+
+    return render_template(
+        "login.html",
+        form=form
+    )
+
+
+@app.route("/perfil")
+@login_required
+def perfil():
+    return render_template("perfil.html")
+
+
+@app.route("/logout")
+def logout():
+    logout_user()
+
+    flash(
+        "Sesión cerrada",
+        "info"
+    )
+
+    return redirect(url_for("index"))
 
 if __name__ == "__main__":
     app.run(debug=True)

@@ -6,9 +6,7 @@ from wtforms.validators import DataRequired, Email
 class ContactoForm(FlaskForm):
     nombre = StringField(
         "Nombre",
-        validators=[
-            DataRequired(message="Escribe tu nombre")
-        ],
+        validators=[DataRequired(message="Escribe tu nombre")],
     )
 
     correo = StringField(
@@ -22,3 +20,15 @@ class ContactoForm(FlaskForm):
     )
 
     enviar = SubmitField("Enviar")
+
+
+class LoginForm(FlaskForm):
+    correo = StringField(
+        "Correo",
+        validators=[
+            DataRequired(message="Escribe tu correo"),
+            Email(message="Escribe un correo válido"),
+        ],
+    )
+
+    entrar = SubmitField("Entrar")
