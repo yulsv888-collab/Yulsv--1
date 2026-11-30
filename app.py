@@ -13,7 +13,7 @@ from flask_login import (
     logout_user,
 )
 
-from forms import ContactoForm, LoginForm
+from forms import ContactoForm, LoginForm, TareaForm
 
 load_dotenv()
 
@@ -175,6 +175,25 @@ def logout():
     )
 
     return redirect(url_for("index"))
+
+@app.route("/tareas/nueva", methods=["GET", "POST"])
+def nueva_tarea():
+
+    form = TareaForm()
+
+    if form.validate_on_submit():
+
+        flash(
+            f"Tarea '{form.titulo.data}' creada correctamente",
+            "success"
+        )
+
+        return redirect(url_for("nueva_tarea"))
+
+    return render_template(
+        "nueva_tarea.html",
+        form=form
+    )
 
 if __name__ == "__main__":
     app.run(debug=True)
