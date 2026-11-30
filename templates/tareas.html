@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Tareas
+{% endblock %}
+
+{% block content %}
+
+<h1>Mis tareas</h1>
+
+<table class="table table-striped">
+
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Título</th>
+            <th>Fecha límite</th>
+            <th>Completada</th>
+        </tr>
+    </thead>
+
+    <tbody>
+
+    {% for tarea in tareas %}
+        <tr>
+            <td>{{ tarea.id }}</td>
+            <td>{{ tarea.titulo }}</td>
+            <td>{{ tarea.fecha_limite }}</td>
+            <td>{{ tarea.completada }}</td>
+        </tr>
+    {% endfor %}
+
+    </tbody>
+
+</table>
+
+{% endblock %}
