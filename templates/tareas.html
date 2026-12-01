@@ -16,6 +16,7 @@ Tareas
             <th>Título</th>
             <th>Fecha límite</th>
             <th>Completada</th>
+            <th>Acciones</th>
         </tr>
     </thead>
 
@@ -26,7 +27,28 @@ Tareas
             <td>{{ tarea.id }}</td>
             <td>{{ tarea.titulo }}</td>
             <td>{{ tarea.fecha_limite }}</td>
-            <td>{{ tarea.completada }}</td>
+            <td>
+              {% if tarea.completada %}
+             ✅ Completada
+             {% else %}
+             ❌ Pendiente
+             {% endif %}
+             </td>
+
+             <a href="{{ url_for('completar_tarea', id=tarea.id) }}"
+   class="btn btn-success btn-sm">
+    Completar
+      </a>
+     <a href="{{ url_for('editar_tarea', id=tarea.id) }}"
+   class="btn btn-warning btn-sm">
+    Editar
+     </a>
+
+    <a href="{{ url_for('eliminar_tarea', id=tarea.id) }}"
+   class="btn btn-danger btn-sm">
+    Eliminar
+     </a>
+ </td>
         </tr>
     {% endfor %}
 

@@ -1,6 +1,6 @@
 from flask_wtf import FlaskForm
 from wtforms import StringField, SubmitField, DateField
-from wtforms.validators import DataRequired, Email, Optional
+from wtforms.validators import DataRequired, Email, Optional, Length
 
 
 class ContactoForm(FlaskForm):
@@ -48,8 +48,12 @@ class TareaForm(FlaskForm):
             DataRequired(
                 message="Escribe el título de la tarea"
             ),
-        ],
-    )
+        Length(
+            min=3,
+            message="El título debe tener al menos 3 caracteres"
+        ),
+    ],
+)
 
     fecha_limite = DateField(
         "Fecha límite (opcional)",

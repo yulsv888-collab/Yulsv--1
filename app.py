@@ -35,6 +35,15 @@ class Contacto(UserMixin, db.Model):
     id = db.Column(db.Integer, primary_key=True)
     nombre = db.Column(db.String(100), nullable=False)
     correo = db.Column(db.String(120), nullable=False)
+class Tarea(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    titulo = db.Column(db.String(120), nullable=False)
+    fecha_limite = db.Column(db.Date, nullable=True)
+    completada = db.Column(
+        db.Boolean,
+        default=False,
+        nullable=False
+    )
 
 with app.app_context():
     db.create_all()
@@ -171,18 +180,21 @@ def logout():
 
     return redirect(url_for("index"))
 
-# --- 1. FUNCIÓN MODIFICADA ---
 @app.route("/tareas/nueva", methods=["GET", "POST"])
 def nueva_tarea():
+
     form = TareaForm()
 
     if form.validate_on_submit():
-        tarea = {
-            "id": 1,
-            "titulo": form.titulo.data,
-            "fecha_limite": form.fecha_limite.data,
-            "completada": False,
-        }
+
+        nueva = Tarea(
+            titulo=form.titulo.data,
+            fecha_limite=form.fecha_limite.data,
+            completada=False
+        )
+
+        db.session.add(nueva)
+        db.session.commit()
 
         flash(
             f"Tarea '{form.titulo.data}' creada correctamente",
@@ -196,28 +208,76 @@ def nueva_tarea():
         form=form
     )
 
-# --- 2. FUNCIÓN MODIFICADA ---
 @app.route("/tareas")
 def tareas():
-    tareas_demo = [
-        {
-            "id": 1,
-            "titulo": "Aprender Flask",
-            "fecha_limite": "2026-12-01",
-            "completada": False,
-        },
-        {
-            "id": 2,
-            "titulo": "Terminar AC3",
-            "fecha_limite": "2026-12-05",
-            "completada": True,
-        },
-    ]
+
+    lista_tareas = Tarea.query.all()
 
     return render_template(
         "tareas.html",
-        tareas=tareas_demo
+        tareas=lista_tareas
     )
+@app.route("/editar-tarea/<int:id>", methods=["GET", "POST"])
+def editar_tarea(id):
+
+    tarea = Tarea.query.get_or_404(id)
+
+    form = TareaForm()
+
+    if form.validate_on_submit():
+
+        tarea.titulo = form.titulo.data
+        tarea.fecha_limite = form.fecha_limite.data
+
+        db.session.commit()
+
+        flash(
+            "Tarea actualizada correctamente",
+            "success"
+        )
+
+        return redirect(url_for("tareas"))
+
+    form.titulo.data = tarea.titulo
+    form.fecha_limite.data = tarea.fecha_limite
+
+    return render_template(
+        "editar_tarea.html",
+        form=form
+    )
+
+@app.route("/eliminar-tarea/<int:id>")
+def eliminar_tarea(id):
+
+    tarea = Tarea.query.get_or_404(id)
+
+    db.session.delete(tarea)
+    db.session.commit()
+
+    flash(
+        "Tarea eliminada correctamente",
+        "success"
+    )
+
+    return redirect(url_for("tareas"))
+
+@app.route("/completar-tarea/<int:id>")
+def completar_tarea(id):
+
+    tarea = Tarea.query.get_or_404(id)
+
+    tarea.completada = not tarea.completada
+
+    db.session.commit()
+
+    return redirect(url_for("tareas"))
+
+@app.errorhandler(404)
+def pagina_no_encontrada(error):
+
+    return render_template(
+        "404.html"
+    ), 404
 
 if __name__ == "__main__":
     app.run(debug=True)
