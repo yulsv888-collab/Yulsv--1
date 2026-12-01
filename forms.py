@@ -50,7 +50,8 @@ class TareaForm(FlaskForm):
             ),
         Length(
             min=3,
-            message="El título debe tener al menos 3 caracteres"
+         max=120,
+            message="El título debe tener entre 3 y 120 caracteres"
         ),
     ],
 )

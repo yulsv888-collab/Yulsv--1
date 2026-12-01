@@ -22,6 +22,17 @@ Windows:
 
 pip install -r requirements.txt
 
+## Funcionalidades
+
+- Gestión de contactos
+- Inicio de sesión
+- Gestión de tareas
+- Crear tareas
+- Editar tareas
+- Eliminar tareas
+- Marcar tareas como completadas
+- Base de datos SQLite
+
 ## Ejecución
 
 python app.py
